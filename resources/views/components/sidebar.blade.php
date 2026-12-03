@@ -17,13 +17,13 @@
     @if(auth()->check())
         <!-- Profile info untuk Admin -->
         <div class="px-3 py-2">
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <img src="{{ asset('assets/img/avatars/user.jpeg') }}" alt="avatar" class="rounded-circle" width="40" height="40">
+            <a href="{{ route('profile.index') }}" class="d-flex align-items-center gap-2 mb-3 text-decoration-none text-body">
+                <img src="{{ auth()->user()->photo_url }}" alt="avatar" class="rounded-circle object-fit-cover" width="40" height="40">
                 <div>
                     <div class="fw-bold">{{ auth()->user()->name ?? 'Administrator' }}</div>
                     <small class="badge bg-label-primary">Administrator</small>
                 </div>
-            </div>
+            </a>
         </div>
 
         <ul class="menu-inner py-1" id="sidebar-menu-list">
@@ -87,6 +87,23 @@
                 <a href="{{ route('perbandingan.akurasi') }}" class="menu-link">
                     <i class="menu-icon tf-icons bx bx-check-double"></i>
                     <div class="text-truncate" data-i18n="Basic">Perbandingan</div>
+                </a>
+            </li>
+
+            <!-- Pengaturan Akun -->
+            <li class="menu-header small text-uppercase">
+                <span class="menu-header-text">Pengaturan</span>
+            </li>
+            <li class="menu-item {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                <a href="{{ route('profile.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons bx bx-user-circle"></i>
+                    <div class="text-truncate">Profil Saya</div>
+                </a>
+            </li>
+            <li class="menu-item {{ request()->routeIs('user.*') ? 'active' : '' }}">
+                <a href="{{ route('user.index') }}" class="menu-link">
+                    <i class="menu-icon tf-icons bx bx-group"></i>
+                    <div class="text-truncate">Manajemen User</div>
                 </a>
             </li>
 

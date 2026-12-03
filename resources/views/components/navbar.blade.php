@@ -21,17 +21,17 @@
             <li class="nav-item navbar-dropdown dropdown-user dropdown">
                 <a class="nav-link dropdown-toggle hide-arrow p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                        <img src="{{ asset('assets/img/avatars/user.jpeg') }}" alt class="w-px-40 h-auto rounded-circle" />
+                        <img src="{{ auth()->check() ? auth()->user()->photo_url : asset('assets/img/avatars/user.jpeg') }}" alt class="w-px-40 h-auto rounded-circle object-fit-cover" />
                     </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
                     @if(auth()->check())
                         <li>
-                            <a class="dropdown-item" href="#">
+                            <a class="dropdown-item" href="{{ route('profile.index') }}">
                                 <div class="d-flex">
                                     <div class="flex-shrink-0 me-3">
                                         <div class="avatar avatar-online">
-                                            <img src="{{ asset('assets/img/avatars/user.jpeg') }}" alt class="w-px-40 h-auto rounded-circle" />
+                                            <img src="{{ Auth::user()->photo_url }}" alt class="w-px-40 h-auto rounded-circle object-fit-cover" />
                                         </div>
                                     </div>
                                     <div class="flex-grow-1">
@@ -39,6 +39,21 @@
                                         <small class="text-body-secondary">{{ Auth::user()->email }}</small>
                                     </div>
                                 </div>
+                            </a>
+                        </li>
+                        <li>
+                            <div class="dropdown-divider my-1"></div>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('profile.index') }}">
+                                <i class="icon-base bx bx-user icon-md me-3"></i>
+                                <span>Profil Saya</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('user.index') }}">
+                                <i class="icon-base bx bx-group icon-md me-3"></i>
+                                <span>Manajemen User</span>
                             </a>
                         </li>
                         <li>

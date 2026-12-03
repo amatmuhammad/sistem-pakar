@@ -8,6 +8,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiagnosaController;
 use App\Http\Controllers\PenyakitHamaController;
 use App\Http\Controllers\PerbandinganController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserController;
 
 /* ===================== AUTENTIKASI & AKSES TAMU ===================== */
 Route::middleware('guest')->group(function () {
@@ -69,4 +71,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/riwayat-diagnosa', [DiagnosaController::class, 'riwayat'])->name('riwayat.diagnosa');
 
     Route::get('/perbandingan-akurasi', [PerbandinganController::class, 'index'])->name('perbandingan.akurasi');
+
+    /* PROFIL PENGGUNA */
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
+    Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    /* MANAJEMEN USER */
+    Route::get('/users', [UserController::class, 'index'])->name('user.index');
+    Route::post('/users', [UserController::class, 'store'])->name('user.store');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('user.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('user.destroy');
 });

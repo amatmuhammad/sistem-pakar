@@ -9,7 +9,8 @@
     <meta name="description" content="Halaman Login Sistem Pakar CBR & Certainty Factor" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('assets/img/favicon/favicon.ico') }}" />
+    <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon/favicon.png') }}" />
+    <link rel="apple-touch-icon" href="{{ asset('assets/img/favicon/favicon.png') }}" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

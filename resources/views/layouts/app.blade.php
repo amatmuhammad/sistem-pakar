@@ -16,7 +16,8 @@
     <meta name="description" content="" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="../assets/img/favicon/favicon.png" />
+    <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon/favicon.png') }}" />
+    <link rel="apple-touch-icon" href="{{ asset('assets/img/favicon/favicon.png') }}" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -52,6 +53,7 @@
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
 
     <script src="../assets/js/config.js"></script>
+    @stack('styles')
   </head>
 
   <body>
@@ -107,6 +109,27 @@
 
     <!-- Page JS -->
     <script src="../assets/js/dashboards-analytics.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.password-toggle').forEach(function (toggle) {
+                toggle.addEventListener('click', function () {
+                    const target = document.getElementById(toggle.dataset.target);
+                    if (!target) return;
+
+                    const icon = toggle.querySelector('i');
+                    const show = target.getAttribute('type') === 'password';
+
+                    target.setAttribute('type', show ? 'text' : 'password');
+
+                    if (icon) {
+                        icon.classList.toggle('bx-show', !show);
+                        icon.classList.toggle('bx-hide', show);
+                    }
+                });
+            });
+        });
+    </script>
+    @stack('scripts')
 
     <!-- Place this tag before closing body tag for github widget button. -->
     <script async defer src="https://buttons.github.io/buttons.js"></script>
