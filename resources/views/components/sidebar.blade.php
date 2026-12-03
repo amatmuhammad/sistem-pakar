@@ -1,8 +1,9 @@
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
     
     <div class="app-brand demo">
-        <a href="{{ route('diagnosa.form') }}" class="app-brand-link">
-            <span class="app-brand-text demo menu-text fw-bold ms-2">Sistem Pakar</span>
+        <a href="{{ route('diagnosa.form') }}" class="app-brand-link d-flex align-items-center">
+            <img src="{{ asset('assets/img/elements/Logo.png') }}" alt="Logo Sistem Pakar"
+                style="height: 44px; width: auto; max-width: 180px; object-fit: contain;">
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
