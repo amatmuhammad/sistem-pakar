@@ -201,7 +201,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
           <div class="d-flex gap-2">
             <button type="button" id="btnPilihSemua" class="btn btn-sm btn-info fw-medium text-white border border-primary rounded-pill px-3 py-2" style="transition: all 0.3s ease;">
-              <i class="bi bi-check-all me-1"></i> Pilih Semua
+              <i class="bi bi-check-all me-1"></i> Pilih Cepat
             </button>
             <button type="button" id="btnHapusSemua" class="btn btn-sm btn-danger fw-medium text-white border border-danger rounded-pill px-3 py-2" style="transition: all 0.3s ease;">
               <i class="bi bi-x-circle me-1"></i> Hapus Semua
@@ -210,9 +210,19 @@
           <span id="countGejala" class="badge bg-danger rounded-pill px-3 py-2 fw-medium" style="font-size: 0.85rem;">0 gejala</span>
         </div>
 
+        <div class="alert alert-info border-0 py-2 px-3 small mb-4">
+          <i class="bi bi-info-circle me-1"></i>
+          Pilih <strong>minimal 2 gejala</strong> (idealnya 3–4 gejala). Diagnosa tidak dapat diproses jika gejala kurang dari 2 atau lebih dari 4.
+          <div class="mt-1 text-warning fw-medium">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Catatan: memilih hanya 2 gejala tetap bisa diproses, tetapi <strong>akurasi hasilnya kurang baik</strong>.
+          </div>
+        </div>
+
         <!-- Symptoms List -->
         <div class="gejala-list" style="max-height: 380px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ccc transparent;">
           <div class="row g-3">
+            @php $gejalaTerpilih = old('gejala', []); @endphp
             @foreach($gejala as $g)
             <div class="col-md-6 gejala-item">
               <label class="gejala-card d-flex align-items-center border border-2 rounded-3 p-3 mb-0 cursor-pointer"
@@ -223,6 +233,7 @@
                        name="gejala[]"
                        id="gejala-{{ $g->id }}"
                        value="{{ $g->id }}"
+                       @checked(in_array($g->id, $gejalaTerpilih))
                        style="width: 1.25rem; height: 1.25rem; cursor: pointer;">
                 <span class="badge bg-label-primary me-2 flex-shrink-0" style="font-size: 0.75rem;">{{ $g->kode_gejala }}</span>
                 <span class="fw-medium text-dark gejala-nama" style="font-size: 0.95rem;">{{ $g->nama_gejala }}</span>
@@ -254,6 +265,13 @@
   </div>
 </div>
 
+<style>
+  /* Pastikan SweetAlert selalu tampil di atas modal Bootstrap */
+  .swal2-container {
+    z-index: 20000 !important;
+  }
+</style>
+
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const checkboxes = document.querySelectorAll('.gejala-checkbox');
@@ -264,31 +282,81 @@
     const items = document.querySelectorAll('.gejala-item');
     const emptyState = document.getElementById('emptySearchState');
 
-    function updateCount() {
-      const checked = document.querySelectorAll('.gejala-checkbox:checked').length;
-      countEl.textContent = checked + ' gejala';
+    const MIN_GEJALA = 2;
+    const IDEAL_MIN_GEJALA = 3;
+    const MAX_GEJALA = 4;
 
-      if (checked > 0) {
+    function jumlahTerpilih() {
+      return document.querySelectorAll('.gejala-checkbox:checked').length;
+    }
+
+    function tampilkanPeringatan(judul, pesan) {
+      Swal.fire({
+        icon: 'warning',
+        title: judul,
+        text: pesan,
+        confirmButtonText: 'Mengerti',
+        confirmButtonColor: '#40e300',
+        customClass: { popup: 'rounded-4' }
+      });
+    }
+
+    function updateCount() {
+      const checked = jumlahTerpilih();
+      countEl.textContent = checked + ' / ' + MAX_GEJALA + ' gejala';
+
+      if (checked >= IDEAL_MIN_GEJALA && checked <= MAX_GEJALA) {
+        // Jumlah ideal (3-4 gejala).
         countEl.style.background = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
         countEl.style.boxShadow = '0 0.25rem 0.5rem rgba(40, 167, 69, 0.2)';
+      } else if (checked >= MIN_GEJALA && checked < IDEAL_MIN_GEJALA) {
+        // Boleh diproses, tetapi akurasi kurang baik (2 gejala).
+        countEl.style.background = 'linear-gradient(135deg, #ffc107 0%, #ff9f43 100%)';
+        countEl.style.boxShadow = '0 0.25rem 0.5rem rgba(255, 193, 7, 0.25)';
       } else {
-        countEl.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
-        countEl.style.boxShadow = '0 0.25rem 0.5rem rgba(102, 126, 234, 0.2)';
+        countEl.style.background = 'linear-gradient(135deg, #dc3545 0%, #ff7b7b 100%)';
+        countEl.style.boxShadow = '0 0.25rem 0.5rem rgba(220, 53, 69, 0.2)';
       }
     }
 
+    function batasiPilihan(cb) {
+      if (jumlahTerpilih() > MAX_GEJALA) {
+        cb.checked = false;
+        tampilkanPeringatan(
+          'Batas Gejala Tercapai',
+          'Maksimal ' + MAX_GEJALA + ' gejala yang dapat dipilih. Silakan hapus salah satu gejala terlebih dahulu.'
+        );
+      }
+      updateCount();
+    }
+
     checkboxes.forEach(cb => {
-      cb.addEventListener('change', updateCount);
+      cb.addEventListener('change', function () {
+        batasiPilihan(cb);
+      });
     });
 
     document.getElementById('btnPilihSemua').addEventListener('click', function (e) {
       e.preventDefault();
+      const sisaKuota = MAX_GEJALA - jumlahTerpilih();
+
+      if (sisaKuota <= 0) {
+        tampilkanPeringatan(
+          'Batas Gejala Tercapai',
+          'Maksimal ' + MAX_GEJALA + ' gejala yang dapat dipilih. Silakan hapus salah satu gejala terlebih dahulu.'
+        );
+        return;
+      }
+
+      let dipilih = 0;
       checkboxes.forEach(cb => {
         const item = cb.closest('.gejala-item');
-        if (item && item.style.display !== 'none') {
+        if (!cb.checked && dipilih < sisaKuota && item && item.style.display !== 'none') {
           cb.checked = true;
+          dipilih++;
         }
       });
+
       updateCount();
     });
 
@@ -330,11 +398,81 @@
     });
 
     form.addEventListener('submit', function (e) {
-      const checked = document.querySelectorAll('.gejala-checkbox:checked').length;
-      if (checked === 0) {
+      const checked = jumlahTerpilih();
+      if (checked < MIN_GEJALA) {
         e.preventDefault();
-        alert('Silakan pilih minimal satu gejala untuk melanjutkan diagnosa.');
+        tampilkanPeringatan(
+          'Gejala Belum Cukup',
+          'Silakan pilih minimal ' + MIN_GEJALA + ' gejala untuk melanjutkan diagnosa. Anda baru memilih ' + checked + ' gejala.'
+        );
+      } else if (checked > MAX_GEJALA) {
+        e.preventDefault();
+        tampilkanPeringatan(
+          'Gejala Terlalu Banyak',
+          'Maksimal ' + MAX_GEJALA + ' gejala yang dapat dipilih untuk diagnosa.'
+        );
+      } else if (checked === MIN_GEJALA) {
+        e.preventDefault();
+        Swal.fire({
+          icon: 'warning',
+          title: 'Akurasi Hasil Kurang Baik',
+          html: 'Anda hanya memilih <strong>' + checked + ' gejala</strong>.<br>'
+            + 'Diagnosa tetap dapat diproses, tetapi hasilnya <strong>kurang akurat</strong>. '
+            + 'Disarankan memilih 3 sampai 4 gejala untuk hasil yang lebih baik.',
+          showCancelButton: true,
+          confirmButtonText: 'Tetap Proses',
+          cancelButtonText: 'Tambah Gejala',
+          confirmButtonColor: '#ffc107',
+          cancelButtonColor: '#6c757d',
+          reverseButtons: true,
+          customClass: { popup: 'rounded-4' }
+        }).then((result) => {
+          if (result.isConfirmed) {
+            form.submit();
+          }
+        });
       }
+    });
+
+    // ===== Konfirmasi saat menutup modal diagnosa =====
+    const modalEl = document.getElementById('modalDiagnosa');
+    let bolehTutup = false;
+
+    modalEl.addEventListener('hide.bs.modal', function (e) {
+      if (bolehTutup) {
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const checked = jumlahTerpilih();
+      const pesan = checked > 0
+        ? 'Anda telah memilih ' + checked + ' gejala yang belum diproses. Yakin ingin menutup form diagnosa?'
+        : 'Yakin ingin menutup form diagnosa?';
+
+      Swal.fire({
+        icon: 'question',
+        title: 'Tutup Form Diagnosa?',
+        text: pesan,
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Tutup',
+        cancelButtonText: 'Lanjut Diagnosa',
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        reverseButtons: true,
+        customClass: { popup: 'rounded-4' }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          bolehTutup = true;
+          bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        }
+      });
+    });
+
+    // Reset izin tutup agar konfirmasi muncul lagi pada pembukaan berikutnya.
+    modalEl.addEventListener('show.bs.modal', function () {
+      bolehTutup = false;
     });
 
     updateCount();

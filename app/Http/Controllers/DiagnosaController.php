@@ -15,6 +15,12 @@ use Illuminate\Support\Facades\DB;
 
 class DiagnosaController extends Controller
 {
+    /** Jumlah gejala minimum yang wajib dipilih untuk diagnosis. */
+    private const MIN_GEJALA = 2;
+
+    /** Jumlah gejala maksimum yang boleh dipilih untuk diagnosis. */
+    private const MAX_GEJALA = 4;
+
     /* ================= FORM GABUNGAN ================= */
     public function form()
     {
@@ -36,9 +42,24 @@ class DiagnosaController extends Controller
     public function proses(Request $request)
     {
         $request->validate([
-            'gejala'   => 'required|array|min:1',
+            'gejala'   => 'required|array',
             'gejala.*' => 'exists:gejala,id',
         ]);
+
+        // Diagnosis minimal 2 gejala (akurasi kurang baik) dan maksimal 4 gejala.
+        $jumlahGejala = count($request->gejala);
+
+        if ($jumlahGejala < self::MIN_GEJALA || $jumlahGejala > self::MAX_GEJALA) {
+            return redirect()
+                ->route('diagnosa.form')
+                ->withInput()
+                ->with(
+                    'error',
+                    'Diagnosa membutuhkan minimal ' . self::MIN_GEJALA . ' dan maksimal '
+                    . self::MAX_GEJALA . ' gejala. Anda memilih ' . $jumlahGejala . ' gejala.'
+                    . ' Catatan: akurasi hasil kurang baik jika hanya memilih 2 gejala.'
+                );
+        }
 
         try {
             return DB::transaction(function () use ($request) {
